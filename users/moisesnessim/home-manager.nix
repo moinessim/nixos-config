@@ -332,8 +332,12 @@ APPLESCRIPT
   ai-shell = pkgs.writeShellScriptBin "ai-shell" ''
     set -euo pipefail
 
+    if [[ -n "''${WAYLAND_DISPLAY:-}" && "$WAYLAND_DISPLAY" != /* && -n "''${XDG_RUNTIME_DIR:-}" ]]; then
+      export WAYLAND_DISPLAY="$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY"
+    fi
+
     exec /run/wrappers/bin/sudo \
-      --preserve-env=COLORTERM,DBUS_SESSION_BUS_ADDRESS,DESKTOP_SESSION,DISPLAY,LANG,LC_ALL,LC_CTYPE,PATH,SSH_AUTH_SOCK,TERM,WAYLAND_DISPLAY,XAUTHORITY,XDG_CURRENT_DESKTOP,XDG_RUNTIME_DIR \
+      --preserve-env=COLORTERM,DBUS_SESSION_BUS_ADDRESS,DESKTOP_SESSION,DISPLAY,LANG,LC_ALL,LC_CTYPE,PATH,SSH_AUTH_SOCK,TERM,WAYLAND_DISPLAY,XAUTHORITY,XDG_CURRENT_DESKTOP \
       -H -u ai \
       ${pkgs.coreutils}/bin/env \
       PATH="$PATH" \
@@ -344,6 +348,7 @@ APPLESCRIPT
       XDG_CONFIG_HOME=/home/ai/.config \
       XDG_CACHE_HOME=/home/ai/.cache \
       XDG_DATA_HOME=/home/ai/.local/share \
+      XDG_RUNTIME_DIR=/run/ai-runtime \
       BROWSER=${pkgs.xdg-utils}/bin/xdg-open \
       ${ai-preserved-shell}/bin/ai-preserved-shell
   '';
@@ -351,8 +356,12 @@ APPLESCRIPT
   ai-opencode = pkgs.writeShellScriptBin "ai-opencode" ''
     set -euo pipefail
 
+    if [[ -n "''${WAYLAND_DISPLAY:-}" && "$WAYLAND_DISPLAY" != /* && -n "''${XDG_RUNTIME_DIR:-}" ]]; then
+      export WAYLAND_DISPLAY="$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY"
+    fi
+
     exec /run/wrappers/bin/sudo \
-      --preserve-env=COLORTERM,DBUS_SESSION_BUS_ADDRESS,DESKTOP_SESSION,DISPLAY,LANG,LC_ALL,LC_CTYPE,PATH,SSH_AUTH_SOCK,TERM,WAYLAND_DISPLAY,XAUTHORITY,XDG_CURRENT_DESKTOP,XDG_RUNTIME_DIR \
+      --preserve-env=COLORTERM,DBUS_SESSION_BUS_ADDRESS,DESKTOP_SESSION,DISPLAY,LANG,LC_ALL,LC_CTYPE,PATH,SSH_AUTH_SOCK,TERM,WAYLAND_DISPLAY,XAUTHORITY,XDG_CURRENT_DESKTOP \
       -H -u ai \
       ${pkgs.coreutils}/bin/env \
       PATH="$PATH" \
@@ -363,6 +372,7 @@ APPLESCRIPT
       XDG_CONFIG_HOME=/home/ai/.config \
       XDG_CACHE_HOME=/home/ai/.cache \
       XDG_DATA_HOME=/home/ai/.local/share \
+      XDG_RUNTIME_DIR=/run/ai-runtime \
       BROWSER=${pkgs.xdg-utils}/bin/xdg-open \
       ${pkgs.unstable.opencode}/bin/opencode "$@"
   '';
